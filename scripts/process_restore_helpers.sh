@@ -121,7 +121,13 @@ _get_command_arguments() {
 	if _proc_starts_with_tildae "$match"; then
 		match="$(remove_first_char "$match")"
 	fi
-	echo "$pane_full_command" | sed "s,^.*${match}[^ ]* *,,"
+	# Match the first occurrence, including the rest of its command token.
+	# A later argument may contain the same name (e.g. --cd /tmp/codex-project).
+	if [[ "$pane_full_command" =~ ${match}[^[:space:]]*[[:space:]]* ]]; then
+		printf '%s\n' "${pane_full_command#*"${BASH_REMATCH[0]}"}"
+	else
+		printf '%s\n' "$pane_full_command"
+	fi
 }
 
 _get_proc_restore_command() {
